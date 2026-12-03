@@ -1,0 +1,55 @@
+-- One read-only transaction exercises the three measured list/filter paths.
+-- Run only on a disposable database seeded by performance-baseline.sql.
+SELECT p.id, p.category_id, p.sku, p.name, p.unit_price
+FROM gomarket.products AS p
+WHERE p.organization_id = 1
+  AND p.status = 'active'
+  AND (lower(p.name) LIKE 'benchmark%' OR lower(p.sku) LIKE 'benchmark%')
+ORDER BY lower(p.name), p.id
+LIMIT 50;
+
+SELECT id, email, status, created_at
+FROM gomarket.users
+WHERE organization_id = 1
+  AND status = 'active'
+  AND email LIKE 'benchmark-user-099%' ESCAPE '\'
+ORDER BY lower(email), id
+LIMIT 50 OFFSET 0;
+
+SELECT id, actor_user_id, action_key, entity_type, entity_id, occurred_at
+FROM gomarket.audit_events
+WHERE organization_id = 1
+  AND action_key = 'benchmark.event'
+  AND entity_type = 'inventory_transaction'
+  AND actor_user_id = 1
+ORDER BY id DESC
+LIMIT 50;
+
+SELECT b.warehouse_id, l.id, p.id, p.sku, p.name, s.name,
+       l.supplier_lot_code, l.expires_on, b.quantity_on_hand, p.unit_code
+FROM gomarket.inventory_balances AS b
+JOIN gomarket.inventory_lots AS l
+  ON l.organization_id = b.organization_id AND l.id = b.lot_id
+JOIN gomarket.products AS p
+  ON p.organization_id = l.organization_id AND p.id = l.product_id
+JOIN gomarket.suppliers AS s
+  ON s.organization_id = l.organization_id AND s.id = l.supplier_id
+WHERE b.organization_id = 1 AND b.warehouse_id = 1 AND b.quantity_on_hand > 0
+ORDER BY p.name, l.expires_on NULLS LAST, l.id
+LIMIT 50;
+
+SELECT m.id, t.id, t.transaction_type, t.warehouse_id, l.id, p.id,
+       p.sku, p.name, s.name, l.supplier_lot_code, m.quantity_delta,
+       t.reason, t.external_reference, t.actor_user_id, t.occurred_at
+FROM gomarket.inventory_movements AS m
+JOIN gomarket.inventory_transactions AS t
+  ON t.organization_id = m.organization_id AND t.id = m.inventory_transaction_id
+JOIN gomarket.inventory_lots AS l
+  ON l.organization_id = m.organization_id AND l.id = m.lot_id
+JOIN gomarket.products AS p
+  ON p.organization_id = l.organization_id AND p.id = l.product_id
+JOIN gomarket.suppliers AS s
+  ON s.organization_id = l.organization_id AND s.id = l.supplier_id
+WHERE m.organization_id = 1 AND t.warehouse_id = 1
+ORDER BY t.occurred_at DESC, m.id DESC
+LIMIT 50;

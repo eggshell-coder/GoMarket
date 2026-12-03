@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-gomarket_dev}
+      POSTGRES_USER: ${POSTGRES_USER:-gomarket_dev}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gomarket_local_only}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - gomarket_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-gomarket_dev} -d ${POSTGRES_DB:-gomarket_dev}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  gomarket_postgres_data:

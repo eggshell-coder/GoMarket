@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: gomarket_loadtest
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: gomarket-load-only-change-me
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d gomarket_loadtest"]
+      interval: 3s
+      timeout: 2s
+      retries: 30
+    networks: [app]
+
+  api:
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://postgres:gomarket-load-only-change-me@postgres:5432/gomarket_loadtest?sslmode=disable
+      AUTH_ORGANIZATION_ID: "1"
+      APP_ORIGIN: http://localhost:3000
+      AUTH_COOKIE_SECURE: "false"
+      AUTH_ACCESS_TOKEN_SECRET: load-test-only-secret-use-a-different-secret-for-every-real-environment
+      DB_MAX_CONNECTIONS: "10"
+    ports:
+      - "127.0.0.1:18080:8080"
+
+  migrate:
+    environment:
+      MIGRATIONS_DATABASE_URL: postgres://postgres:gomarket-load-only-change-me@postgres:5432/gomarket_loadtest?sslmode=disable
+
+  bootstrap-admin:
+    image: gomarket-api:${RELEASE_TAG:?Set RELEASE_TAG to an immutable release tag}
+    profiles: [operations]
+    entrypoint: ["/app/bin/bootstrap-admin"]
+    restart: "no"
+    environment:
+      BOOTSTRAP_DATABASE_URL: postgres://postgres:gomarket-load-only-change-me@postgres:5432/gomarket_loadtest?sslmode=disable
+      AUTH_ORGANIZATION_ID: "1"
+      BOOTSTRAP_ADMIN_EMAIL: load-admin@gomarket.invalid
+      BOOTSTRAP_ADMIN_PASSWORD: LoadTest-Only-Admin-2026!
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [app]
+
+networks:
+  app:
+    ipam:
+      config:
+        - subnet: 172.30.240.0/24

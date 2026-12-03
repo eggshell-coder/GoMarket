@@ -1,0 +1,137 @@
+{
+  "authenticated_user_id": 1,
+  "workers": 8,
+  "iterations_per_worker": 20,
+  "total_duration_seconds": 0.884,
+  "workflow_transactions": 160,
+  "total_http_requests": 807,
+  "failures": 0,
+  "statuses": {
+    "200": 484,
+    "201": 321,
+    "409": 2
+  },
+  "expected_probes": {
+    "insufficient_stock": 1,
+    "idempotency_payload_mismatch": 1
+  },
+  "endpoints": {
+    "login": {
+      "requests": 1,
+      "p50_ms": 98.978,
+      "p95_ms": 98.978,
+      "p99_ms": 98.978,
+      "statuses": {
+        "200": 1
+      }
+    },
+    "authenticated_profile": {
+      "requests": 1,
+      "p50_ms": 6.217,
+      "p95_ms": 6.217,
+      "p99_ms": 6.217,
+      "statuses": {
+        "200": 1
+      }
+    },
+    "inventory_receipt": {
+      "requests": 160,
+      "p50_ms": 10.647,
+      "p95_ms": 17.124,
+      "p99_ms": 66.838,
+      "statuses": {
+        "201": 160
+      }
+    },
+    "movement_history": {
+      "requests": 160,
+      "p50_ms": 6.961,
+      "p95_ms": 13.012,
+      "p99_ms": 15.865,
+      "statuses": {
+        "200": 160
+      }
+    },
+    "inventory_adjustment": {
+      "requests": 160,
+      "p50_ms": 9.764,
+      "p95_ms": 13.229,
+      "p99_ms": 17.094,
+      "statuses": {
+        "201": 160
+      }
+    },
+    "inventory_balances": {
+      "requests": 160,
+      "p50_ms": 6.166,
+      "p95_ms": 9.593,
+      "p99_ms": 14.987,
+      "statuses": {
+        "200": 160
+      }
+    },
+    "product_search": {
+      "requests": 160,
+      "p50_ms": 4.361,
+      "p95_ms": 7.812,
+      "p99_ms": 12.073,
+      "statuses": {
+        "200": 160
+      }
+    },
+    "conflict_probe_receipt": {
+      "requests": 1,
+      "p50_ms": 6.398,
+      "p95_ms": 6.398,
+      "p99_ms": 6.398,
+      "statuses": {
+        "201": 1
+      }
+    },
+    "conflict_probe_movement_lookup": {
+      "requests": 1,
+      "p50_ms": 4.217,
+      "p95_ms": 4.217,
+      "p99_ms": 4.217,
+      "statuses": {
+        "200": 1
+      }
+    },
+    "expected_stock_conflict": {
+      "requests": 1,
+      "p50_ms": 4.519,
+      "p95_ms": 4.519,
+      "p99_ms": 4.519,
+      "statuses": {
+        "409": 1
+      }
+    },
+    "expected_idempotency_conflict": {
+      "requests": 1,
+      "p50_ms": 2.977,
+      "p95_ms": 2.977,
+      "p99_ms": 2.977,
+      "statuses": {
+        "409": 1
+      }
+    },
+    "metrics_scrape": {
+      "requests": 1,
+      "p50_ms": 7.786,
+      "p95_ms": 7.786,
+      "p99_ms": 7.786,
+      "statuses": {
+        "200": 1
+      }
+    }
+  },
+  "metrics_excerpt": [
+    "gomarket_db_pool_connections{state=\"acquired\"} 0",
+    "gomarket_db_pool_connections{state=\"idle\"} 8",
+    "gomarket_db_pool_connections{state=\"max\"} 10",
+    "gomarket_db_pool_connections{state=\"total\"} 8",
+    "gomarket_db_pool_empty_acquire_total 8",
+    "gomarket_inventory_conflicts_total{operation=\"receipt\",reason=\"idempotency_key_reused\"} 2",
+    "gomarket_stock_conflicts_total{operation=\"adjustment\"} 2"
+  ]
+}

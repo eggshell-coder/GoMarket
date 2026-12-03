@@ -1,0 +1,65 @@
+groups:
+  - name: gomarket-api
+    rules:
+      - alert: GoMarketAPIDown
+        expr: up{job="gomarket-api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: GoMarket API metrics target is unavailable
+          description: Prometheus has failed to scrape the API for at least two minutes.
+
+      - alert: GoMarketHighServerErrorRatio
+        expr: sum(rate(gomarket_http_requests_total{job="gomarket-api",status=~"5..",route!="/metrics"}[5m])) / clamp_min(sum(rate(gomarket_http_requests_total{job="gomarket-api",route!="/metrics"}[5m])), 0.001) > 0.05
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: GoMarket API server-error ratio is above 5 percent
+          description: More than five percent of API requests returned 5xx responses for ten minutes.
+
+      - alert: GoMarketHighRequestP95
+        expr: histogram_quantile(0.95, sum by (le) (rate(gomarket_http_request_duration_seconds_bucket{job="gomarket-api",route!="/metrics"}[5m]))) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: GoMarket API p95 latency is above one second
+          description: The API request p95 exceeded one second for ten minutes.
+
+      - alert: GoMarketDatabasePoolNearExhaustion
+        expr: gomarket_db_pool_connections{job="gomarket-api",state="acquired"} / clamp_min(gomarket_db_pool_connections{job="gomarket-api",state="max"}, 1) > 0.85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: GoMarket database pool is near its connection limit
+          description: More than 85 percent of configured API pool connections are acquired for five minutes.
+
+      - alert: GoMarketDatabasePoolWaitsIncreasing
+        expr: increase(gomarket_db_pool_empty_acquire_wait_seconds_total{job="gomarket-api"}[5m]) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: GoMarket requests are waiting for database connections
+          description: Requests accumulated more than one second of database-pool acquisition wait during a five-minute window.
+
+      - alert: GoMarketStockConflictSpike
+        expr: sum(increase(gomarket_stock_conflicts_total{job="gomarket-api"}[10m])) > 20
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Stock adjustment conflicts spiked
+          description: More than twenty adjustments were rejected for insufficient stock in ten minutes.
+
+      - alert: GoMarketIdempotencyConflictSpike
+        expr: sum(increase(gomarket_inventory_conflicts_total{job="gomarket-api",reason="idempotency_key_reused"}[10m])) > 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Inventory idempotency-key conflicts spiked
+          description: More than ten inventory requests reused keys with different payloads in ten minutes.
