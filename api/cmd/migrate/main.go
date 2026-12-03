@@ -55,7 +55,15 @@ func run() error {
 }
 
 func migrationSourceURL(absolutePath string, windows bool) string {
-	sourcePath := filepath.ToSlash(absolutePath)
+	sourcePath := absolutePath
+	if windows {
+		// filepath.ToSlash follows the host OS, which makes Windows-path tests
+		// fail when they run on Unix (and vice versa). Normalize according to
+		// the path's target platform instead.
+		sourcePath = strings.ReplaceAll(sourcePath, `\`, "/")
+	} else {
+		sourcePath = filepath.ToSlash(sourcePath)
+	}
 	if windows && len(sourcePath) >= 2 && sourcePath[1] == ':' {
 		// golang-migrate's file driver joins URL host and path. Keep the drive
 		// letter as the host so it receives E:/path rather than /E:/path.
