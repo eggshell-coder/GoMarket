@@ -43,7 +43,7 @@ Do not put a database URL, database password, Supabase service-role key, or `AUT
 - The API's connection pool is deliberately capped at one connection for this small serverless deployment. Revisit pooling and load limits before increasing traffic or function concurrency.
 - Hosted database migration, role grants, seed, and readiness checks are verified, but a mixed authenticated inventory load run against the hosted provider and a restore exercise remain open WBS 8/9 work.
 - Keep all database credentials and the initial admin password in a password manager or ignored local secret file. Rotate the bootstrap admin password before sharing the environment with anyone.
-- Default Vercel deployment URLs use Vercel Authentication in this setup. Anonymous mobile access requires a reviewed access decision or a public custom domain; do not assume a `vercel.app` URL is public just because the deployment is Ready.
+- At the user's request, Vercel Authentication was disabled for the two default `vercel.app` project domains; anonymous HTTP checks to the web app and API health routes passed. The API's own authenticated business routes still require application sign-in and authorization.
 
 ## References
 
