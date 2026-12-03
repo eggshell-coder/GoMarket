@@ -24,7 +24,7 @@ type Config struct {
 }
 
 func Load() (Config, error) {
-	address := envOrDefault("HTTP_ADDR", ":8080")
+	address := envOrDefault("HTTP_ADDR", ":"+envOrDefault("PORT", "8080"))
 	databaseURL := strings.TrimSpace(os.Getenv("DATABASE_URL"))
 	if databaseURL == "" {
 		return Config{}, fmt.Errorf("DATABASE_URL is required")

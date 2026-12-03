@@ -1,0 +1,11 @@
+# Keep local credentials, generated builds, and test artifacts out of uploads.
+.dev-secrets/
+**/.env
+**/.env.*
+**/.vercel/
+**/node_modules/
+**/.next/
+**/test-results/
+**/playwright-report/
+**/tsconfig.tsbuildinfo
+api/api.exe

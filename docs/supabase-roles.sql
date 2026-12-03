@@ -7,6 +7,10 @@ CREATE ROLE gomarket_runtime NOLOGIN INHERIT;
 CREATE ROLE gomarket_migrator LOGIN INHERIT PASSWORD 'REPLACE_WITH_UNIQUE_MIGRATOR_PASSWORD';
 CREATE ROLE gomarket_app LOGIN INHERIT PASSWORD 'REPLACE_WITH_UNIQUE_RUNTIME_PASSWORD';
 
+-- Allow Supabase's postgres administrator to assume the migration owner when
+-- applying ALTER DEFAULT PRIVILEGES through the hosted SQL execution API.
+GRANT gomarket_migrator TO postgres;
+
 GRANT gomarket_runtime TO gomarket_app;
 GRANT CONNECT ON DATABASE postgres TO gomarket_migrator, gomarket_app;
 GRANT CREATE ON DATABASE postgres TO gomarket_migrator;
